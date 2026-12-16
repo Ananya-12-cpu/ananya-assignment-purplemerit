@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ImageCropper } from "./image-cropper";
 
 const inputClass =
   "mt-1.5 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-xs text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-neutral-500";
 
 export function ProfileForm() {
+  const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [avatar, setAvatar] = useState<string | null>(null);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
@@ -56,6 +58,11 @@ export function ProfileForm() {
     e.preventDefault();
     if (!valid) return;
     // TODO: persist profile to the backend.
+    const params = new URLSearchParams({
+      username: username.trim(),
+      name: `${firstName.trim()} ${lastName.trim()}`,
+    });
+    router.push(`/create-website?${params}`);
   }
 
   return (
