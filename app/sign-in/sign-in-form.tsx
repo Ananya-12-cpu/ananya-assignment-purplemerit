@@ -1,0 +1,239 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+type Method = "email" | "phone";
+
+const COPY = {
+  email: {
+    label: "Email",
+    toggle: "Use Mobile Number",
+    placeholder: "you@email.com",
+    type: "email",
+    autoComplete: "email",
+    inputMode: "email",
+    cta: "Continue with Email",
+  },
+  phone: {
+    label: "Mobile Number",
+    toggle: "Use Email",
+    placeholder: "+1 555 000 0000",
+    type: "tel",
+    autoComplete: "tel",
+    inputMode: "tel",
+    cta: "Continue with Mobile Number",
+  },
+} as const;
+
+function isValid(method: Method, value: string) {
+  const v = value.trim();
+  return method === "email"
+    ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
+    : v.replace(/\D/g, "").length >= 7;
+}
+
+export function SignInForm() {
+  const router = useRouter();
+  const [method, setMethod] = useState<Method>("email");
+  const [value, setValue] = useState("");
+  const [step, setStep] = useState<"identify" | "password">("identify");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const c = COPY[method];
+  const valid = isValid(method, value);
+
+  function switchMethod() {
+    setMethod(method === "email" ? "phone" : "email");
+    setValue("");
+  }
+
+  function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!valid) return;
+    setStep("password");
+  }
+
+  const passwordValid = password.length >= 8;
+
+  function onCreate(e: React.FormEvent) {
+    e.preventDefault();
+    if (!passwordValid) return;
+    // TODO: wire up to the auth backend.
+    router.push("/profile");
+  }
+
+  function backToIdentify() {
+    setStep("identify");
+    setPassword("");
+    setShowPassword(false);
+  }
+
+  if (step === "password") {
+    return (
+      <div>
+        <button
+          type="button"
+          onClick={backToIdentify}
+          aria-label="Back"
+          className="-ml-1 flex size-6 items-center justify-center rounded text-neutral-500 hover:text-neutral-900"
+        >
+          <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <div className="mt-4 flex h-10 items-center justify-between rounded-md bg-[#f0eeea] px-3 text-xs text-neutral-800">
+          <span className="truncate">{value.trim()}</span>
+          <button type="button" onClick={backToIdentify} className="ml-3 font-semibold hover:underline">
+            Edit
+          </button>
+        </div>
+
+        <h1 id="sign-in-title" className="mt-6 text-sm font-semibold text-neutral-800">
+          Create a password
+        </h1>
+        <p className="mt-1 text-xs text-neutral-500">
+          You&apos;re creating a new Creators.app account.
+        </p>
+
+        <form onSubmit={onCreate} className="mt-4">
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              name="password"
+              autoComplete="new-password"
+              autoFocus
+              placeholder="Create a password"
+              aria-label="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="h-10 w-full rounded-md border border-neutral-200 bg-white pr-10 pl-3 text-xs text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-neutral-500"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((s) => !s)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-neutral-600 hover:text-neutral-900"
+            >
+              <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                <circle cx="12" cy="12" r="3" />
+                {showPassword && <path d="M3 3l18 18" />}
+              </svg>
+            </button>
+          </div>
+
+          <p className="mt-2 text-[11px] text-neutral-500">
+            Use 8+ characters with a mix of letters, numbers &amp; symbols.
+          </p>
+
+          <button
+            type="submit"
+            disabled={!passwordValid}
+            className="mt-4 h-10 w-full rounded-md bg-[#222] text-xs font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400"
+          >
+            Create Account
+          </button>
+        </form>
+      </div>
+    );
+  }
+
+  return (
+    <>
+        <div
+          aria-hidden
+          className="mx-auto size-14 rounded-full bg-[conic-gradient(#e5e5e5_25%,#f5f5f5_0_50%,#e5e5e5_0_75%,#f5f5f5_0)] bg-[length:10px_10px]"
+        />
+        <h1
+          id="sign-in-title"
+          className="mt-6 text-center text-base font-semibold text-neutral-800"
+        >
+          Welcome to Creators.app
+        </h1>
+        <p className="mt-1.5 text-center text-xs text-neutral-500">
+          Please sign in or sign up below.
+        </p>
+
+      <form onSubmit={onSubmit} noValidate className="mt-7">
+        <div className="flex items-center justify-between">
+          <label htmlFor="identifier" className="text-xs font-medium text-neutral-800">
+            {c.label}
+          </label>
+          <button
+            type="button"
+            onClick={switchMethod}
+            className="flex items-center gap-1.5 text-xs text-neutral-600 hover:text-neutral-900"
+          >
+            <span aria-hidden className="size-2.5 rounded-[2px] border border-neutral-400" />
+            {c.toggle}
+          </button>
+        </div>
+
+        <input
+          id="identifier"
+          name="identifier"
+          type={c.type}
+          inputMode={c.inputMode}
+          autoComplete={c.autoComplete}
+          placeholder={c.placeholder}
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value);
+          }}
+          className="mt-2 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-xs text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-neutral-500"
+        />
+
+        <button
+          type="submit"
+          disabled={!valid}
+          className="mt-4 h-10 w-full rounded-md bg-[#222] text-xs font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400"
+        >
+          {c.cta}
+        </button>
+      </form>
+
+      <hr className="-mx-8 mt-6 border-neutral-200" />
+
+      <div className="mt-6 flex flex-col gap-2">
+        <button
+          type="button"
+          className="flex h-9 w-full items-center justify-center gap-2 rounded-md border border-neutral-200 bg-neutral-50 text-xs font-medium text-neutral-800 transition-colors hover:bg-neutral-100"
+        >
+          <GoogleIcon />
+          Sign in with Google
+        </button>
+        <button
+          type="button"
+          className="flex h-9 w-full items-center justify-center gap-2 rounded-md border border-neutral-200 bg-neutral-50 text-xs font-medium text-neutral-800 transition-colors hover:bg-neutral-100"
+        >
+          <AppleIcon />
+          Sign in with Apple
+        </button>
+      </div>
+    </>
+  );
+}
+
+function GoogleIcon() {
+  return (
+    <svg viewBox="0 0 48 48" className="size-3.5" aria-hidden>
+      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-4 6.8-9.9 6.8-17.1z" />
+      <path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-2.9-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z" />
+      <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z" />
+    </svg>
+  );
+}
+
+function AppleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-3.5" aria-hidden>
+      <path
+        fill="currentColor"
+        d="M16.4 12.6c0-2.4 2-3.5 2.1-3.6-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.400 1.200 9.800.8 1.200 1.800 2.500 3 2.500 1.200 0 1.700-.8 3.200-.8s1.900.8 3.200.8c1.300 0 2.200-1.200 3-2.400.9-1.400 1.300-2.700 1.300-2.800-.1 0-2.600-1-2.600-4.100zM14 5.500c.7-.8 1.100-1.900 1-3-1 0-2.100.7-2.800 1.500-.6.700-1.200 1.800-1 2.900 1.100.1 2.100-.6 2.800-1.400z"
+      />
+    </svg>
+  );
+}
