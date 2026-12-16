@@ -33,11 +33,12 @@ function isValid(method: Method, value: string) {
     : v.replace(/\D/g, "").length >= 7;
 }
 
-export function SignInForm() {
+export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) {
+  const isSignUp = mode === "signup";
   const router = useRouter();
   const [method, setMethod] = useState<Method>("email");
   const [value, setValue] = useState("");
-  const [step, setStep] = useState<"identify" | "password">("identify");
+  const [step, setStep] = useState<"identify" | "password" | "reset" | "sent">("identify");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const c = COPY[method];
@@ -69,6 +70,75 @@ export function SignInForm() {
     setShowPassword(false);
   }
 
+  if (step === "reset" || step === "sent") {
+    const sent = step === "sent";
+    return (
+      <div>
+        <button
+          type="button"
+          onClick={() => setStep(sent ? "reset" : "password")}
+          aria-label="Back"
+          className="-ml-1 flex size-6 items-center justify-center rounded text-neutral-500 hover:text-neutral-900"
+        >
+          <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <div className="mt-4 flex h-10 items-center justify-between rounded-md bg-[#f0eeea] px-3 text-xs text-neutral-800">
+          <span className="truncate">{value.trim()}</span>
+          <button type="button" onClick={backToIdentify} className="ml-3 font-semibold hover:underline">
+            Edit
+          </button>
+        </div>
+
+        <h1 id="sign-in-title" className="mt-6 text-sm font-semibold text-neutral-800">
+          {sent ? "Check your inbox" : "Reset your password"}
+        </h1>
+        <p className="mt-1 text-xs text-neutral-500">
+          {sent
+            ? `We've sent a password reset link to ${value.trim()}.`
+            : "We'll send a reset link to the email above."}
+        </p>
+
+        {sent ? (
+          <>
+            <button
+              type="button"
+              onClick={backToIdentify}
+              className="mt-4 h-10 w-full rounded-md bg-[#222] text-xs font-medium text-white transition-colors hover:bg-black"
+            >
+              Back to Log In
+            </button>
+            <p className="mt-4 text-[11px] text-neutral-500">
+              Didn&apos;t get it?{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  // TODO: re-send the reset link via the auth backend.
+                }}
+                className="font-semibold text-neutral-700 hover:underline"
+              >
+                Resend link
+              </button>
+            </p>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              // TODO: request the reset link from the auth backend.
+              setStep("sent");
+            }}
+            className="mt-4 h-10 w-full rounded-md bg-[#222] text-xs font-medium text-white transition-colors hover:bg-black"
+          >
+            Send Reset Link
+          </button>
+        )}
+      </div>
+    );
+  }
+
   if (step === "password") {
     return (
       <div>
@@ -91,20 +161,22 @@ export function SignInForm() {
         </div>
 
         <h1 id="sign-in-title" className="mt-6 text-sm font-semibold text-neutral-800">
-          Create a password
+          {isSignUp ? "Create a password" : "Enter your password"}
         </h1>
-        <p className="mt-1 text-xs text-neutral-500">
-          You&apos;re creating a new Creators.app account.
-        </p>
+        {isSignUp && (
+          <p className="mt-1 text-xs text-neutral-500">
+            You&apos;re creating a new Creators.app account.
+          </p>
+        )}
 
         <form onSubmit={onCreate} className="mt-4">
           <div className="relative">
             <input
               type={showPassword ? "text" : "password"}
               name="password"
-              autoComplete="new-password"
+              autoComplete={isSignUp ? "new-password" : "current-password"}
               autoFocus
-              placeholder="Create a password"
+              placeholder={isSignUp ? "Create a password" : "Enter your password"}
               aria-label="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -124,16 +196,28 @@ export function SignInForm() {
             </button>
           </div>
 
-          <p className="mt-2 text-[11px] text-neutral-500">
-            Use 8+ characters with a mix of letters, numbers &amp; symbols.
-          </p>
+          {isSignUp ? (
+            <p className="mt-2 text-[11px] text-neutral-500">
+              Use 8+ characters with a mix of letters, numbers &amp; symbols.
+            </p>
+          ) : (
+            <div className="mt-2 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setStep("reset")}
+                className="text-xs text-neutral-600 hover:text-neutral-900 hover:underline font-semibold"
+              >
+                Forgot password?
+              </button>
+            </div>
+          )}
 
           <button
             type="submit"
             disabled={!passwordValid}
             className="mt-4 h-10 w-full rounded-md bg-[#222] text-xs font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400"
           >
-            Create Account
+            {isSignUp ? "Create Account" : "Sign in"}
           </button>
         </form>
       </div>

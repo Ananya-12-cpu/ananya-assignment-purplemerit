@@ -6,7 +6,12 @@ export const metadata: Metadata = {
   title: "Sign in · Creators.app",
 };
 
-export default function SignInPage() {
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ mode?: string }>;
+}) {
+  const { mode } = await searchParams;
   return (
     <div className="relative min-h-screen">
       {/* Landing page, blurred behind the modal */}
@@ -20,7 +25,7 @@ export default function SignInPage() {
           aria-labelledby="sign-in-title"
           className="w-full max-w-[420px] rounded-2xl border border-neutral-200 bg-white px-8 pt-9 pb-8 shadow-[0_8px_30px_rgba(0,0,0,0.08)]"
         >
-          <SignInForm />
+          <SignInForm mode={mode === "signup" ? "signup" : "signin"} />
         </section>
       </main>
     </div>

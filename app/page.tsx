@@ -27,11 +27,11 @@ export default function Home() {
 
           {/* Auth actions */}
           <div className="flex items-center gap-4 justify-self-end text-xs">
-            <Link href="/sign-in" className="hover:underline">
+            <Link href="/sign-in?mode=signin" className="hover:underline">
               Sign in
             </Link>
             <Link
-              href="/sign-in"
+              href="/sign-in?mode=signup"
               className="rounded-[3px] bg-[#222] px-3 py-2 text-white transition-colors hover:bg-black"
             >
               Join as a Creator
