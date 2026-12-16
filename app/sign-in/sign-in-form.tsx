@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type Method = "email" | "phone";
+
+const OTP_LENGTH = 6;
+const RESEND_SECONDS = 30;
 
 const COPY = {
   email: {
@@ -16,13 +19,13 @@ const COPY = {
     cta: "Continue with Email",
   },
   phone: {
-    label: "Mobile Number",
+    label: "Mobile number",
     toggle: "Use Email",
-    placeholder: "+1 555 000 0000",
+    placeholder: "+91 00000 00000",
     type: "tel",
     autoComplete: "tel",
     inputMode: "tel",
-    cta: "Continue with Mobile Number",
+    cta: "Send Code",
   },
 } as const;
 
@@ -30,7 +33,7 @@ function isValid(method: Method, value: string) {
   const v = value.trim();
   return method === "email"
     ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
-    : v.replace(/\D/g, "").length >= 7;
+    : v.replace(/\D/g, "").length >= 10;
 }
 
 export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) {
@@ -38,7 +41,10 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
   const router = useRouter();
   const [method, setMethod] = useState<Method>("email");
   const [value, setValue] = useState("");
-  const [step, setStep] = useState<"identify" | "password" | "reset" | "sent">("identify");
+  const [step, setStep] = useState<"identify" | "password" | "reset" | "sent" | "otp">("identify");
+  const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(""));
+  const [seconds, setSeconds] = useState(RESEND_SECONDS);
+  const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const c = COPY[method];
@@ -49,10 +55,56 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
     setValue("");
   }
 
+  useEffect(() => {
+    if (step !== "otp" || seconds <= 0) return;
+    const t = setTimeout(() => setSeconds((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [step, seconds]);
+
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!valid) return;
+    if (method === "phone") {
+      // TODO: request the verification code from the auth backend.
+      startOtp();
+      return;
+    }
     setStep("password");
+  }
+
+  function startOtp() {
+    setOtp(Array(OTP_LENGTH).fill(""));
+    setSeconds(RESEND_SECONDS);
+    setStep("otp");
+  }
+
+  function setDigit(i: number, raw: string) {
+    const digits = raw.replace(/\D/g, "");
+    if (!digits) {
+      setOtp((o) => o.map((d, j) => (j === i ? "" : d)));
+      return;
+    }
+    setOtp((o) => {
+      const next = [...o];
+      digits.slice(0, OTP_LENGTH - i).split("").forEach((d, k) => (next[i + k] = d));
+      return next;
+    });
+    otpRefs.current[Math.min(i + digits.length, OTP_LENGTH - 1)]?.focus();
+  }
+
+  function onOtpKeyDown(i: number, e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Backspace" && !otp[i] && i > 0) otpRefs.current[i - 1]?.focus();
+    if (e.key === "ArrowLeft" && i > 0) otpRefs.current[i - 1]?.focus();
+    if (e.key === "ArrowRight" && i < OTP_LENGTH - 1) otpRefs.current[i + 1]?.focus();
+  }
+
+  const otpComplete = otp.every(Boolean);
+
+  function onVerify(e: React.FormEvent) {
+    e.preventDefault();
+    if (!otpComplete) return;
+    // TODO: verify the code with the auth backend.
+    router.push("/profile");
   }
 
   const passwordValid = password.length >= 8;
@@ -68,6 +120,86 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
     setStep("identify");
     setPassword("");
     setShowPassword(false);
+  }
+
+  if (step === "otp") {
+    const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
+    const ss = String(seconds % 60).padStart(2, "0");
+    return (
+      <div>
+        <button
+          type="button"
+          onClick={backToIdentify}
+          aria-label="Back"
+          className="-ml-1 flex size-6 items-center justify-center rounded text-neutral-500 hover:text-neutral-900"
+        >
+          <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <h1 id="sign-in-title" className="mt-6 text-sm font-semibold text-neutral-800">
+          Enter verification code
+        </h1>
+        <p className="mt-1 text-xs text-neutral-500">
+          We sent a 6-digit code to {value.trim()}.
+        </p>
+
+        <form onSubmit={onVerify} className="mt-5">
+          <div className="flex justify-between gap-2">
+            {otp.map((d, i) => (
+              <input
+                key={i}
+                ref={(el) => {
+                  otpRefs.current[i] = el;
+                }}
+                value={d}
+                onChange={(e) => setDigit(i, e.target.value)}
+                onKeyDown={(e) => onOtpKeyDown(i, e)}
+                onFocus={(e) => e.target.select()}
+                inputMode="numeric"
+                autoComplete={i === 0 ? "one-time-code" : "off"}
+                autoFocus={i === 0}
+                maxLength={OTP_LENGTH}
+                aria-label={`Digit ${i + 1}`}
+                className="size-10 rounded-md border border-neutral-200 bg-white text-center text-sm text-neutral-900 outline-none focus:border-neutral-500"
+              />
+            ))}
+          </div>
+
+          <p className="mt-4 text-center text-[11px] text-neutral-500">
+            Didn&apos;t get a code?{" "}
+            {seconds > 0 ? (
+              <>
+                Resend in{" "}
+                <span className="font-semibold tabular-nums text-neutral-700">
+                  {mm}:{ss}
+                </span>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  // TODO: re-send the code via the auth backend.
+                  startOtp();
+                }}
+                className="font-semibold text-neutral-700 hover:underline"
+              >
+                Resend
+              </button>
+            )}
+          </p>
+
+          <button
+            type="submit"
+            disabled={!otpComplete}
+            className="mt-4 h-10 w-full rounded-md bg-[#222] text-xs font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400"
+          >
+            Verify
+          </button>
+        </form>
+      </div>
+    );
   }
 
   if (step === "reset" || step === "sent") {
@@ -250,7 +382,7 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
             onClick={switchMethod}
             className="flex items-center gap-1.5 text-xs text-neutral-600 hover:text-neutral-900"
           >
-            <span aria-hidden className="size-2.5 rounded-[2px] border border-neutral-400" />
+            {method === "phone" ? <MailIcon /> : <span aria-hidden className="size-2.5 rounded-[2px] border border-neutral-400" />}
             {c.toggle}
           </button>
         </div>
@@ -278,6 +410,8 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
         </button>
       </form>
 
+      {method === "email" && (
+        <>
       <hr className="-mx-8 mt-6 border-neutral-200" />
 
       <div className="mt-6 flex flex-col gap-2">
@@ -296,7 +430,18 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
           Sign in with Apple
         </button>
       </div>
+        </>
+      )}
     </>
+  );
+}
+
+function MailIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M3 7l9 6 9-6" />
+    </svg>
   );
 }
 
