@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon, icons } from "@/components/icons";
 import Sidebar from "@/components/sidebar";
 import UnavailableDaysModal from "@/components/unavailable-days-modal";
+import UnsavedChangesModal from "@/components/unsaved-changes-modal";
 
 type Range = { start: string; end: string };
 type Day = { name: string; enabled: boolean; ranges: Range[] };
@@ -104,13 +105,55 @@ export default function AvailabilityPage() {
   const current = JSON.stringify({ days, tz, rules, blocked });
   const dirty = current !== snapshot;
 
+  // Where the user was heading when the unsaved-changes prompt opened ("back" = browser back button)
+  const [leaveTo, setLeaveTo] = useState<string | null>(null);
+  const leaving = useRef(false);
+
+  // Warn on tab close / refresh while there are unsaved changes
+  useEffect(() => {
+    if (!dirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (leaving.current) return;
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [dirty]);
+
+  // Intercept the browser back button while dirty
+  useEffect(() => {
+    if (!dirty) return;
+    window.history.pushState(null, "", window.location.href);
+    const onPop = () => {
+      if (leaving.current) return;
+      window.history.pushState(null, "", window.location.href);
+      setLeaveTo("back");
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [dirty]);
+
+  const goTo = (dest: string) => {
+    leaving.current = true;
+    if (dest === "back") window.history.go(-2);
+    else router.push(dest);
+  };
+  const guardLink = (href: string) => (e: React.MouseEvent) => {
+    if (!dirty) return;
+    e.preventDefault();
+    setLeaveTo(href);
+  };
+
   // Show "Saving…" briefly, then commit the snapshot so the button goes disabled
   useEffect(() => {
     if (!saving) return;
     const t = setTimeout(() => {
       setSnapshot(current);
       setSaving(false);
-      router.push("/booking?setup=done");
+      const dest = leaveTo ?? "/booking?setup=done";
+      setLeaveTo(null);
+      goTo(dest);
     }, 1000);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -172,7 +215,7 @@ export default function AvailabilityPage() {
     <div className="flex min-h-screen bg-white">
       <Sidebar />
       <main className="min-w-0 flex-1 px-5 pb-24 pt-6 sm:px-8">
-        <Link href="/booking" className="inline-flex items-center gap-1 text-[11px] text-neutral-500 hover:text-neutral-800">
+        <Link href="/booking" onClick={guardLink("/booking")} className="inline-flex items-center gap-1 text-[11px] text-neutral-500 hover:text-neutral-800">
           <Icon className="size-2.5 rotate-180">{icons.arrowLine}</Icon>
           Bookings
         </Link>
@@ -211,6 +254,17 @@ export default function AvailabilityPage() {
             </button>
           </div>
         </header>
+
+        <nav className="mt-4 flex gap-5 border-b border-neutral-200 text-[12px]">
+          <span className="-mb-px border-b-2 border-neutral-900 pb-2 font-medium text-neutral-900">Availability</span>
+          <Link
+            href="/add_hours/pricing"
+            onClick={guardLink("/add_hours/pricing")}
+            className="pb-2 text-neutral-500 hover:text-neutral-800"
+          >
+            Pricing
+          </Link>
+        </nav>
 
         <div className="mt-5 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
           <section className="rounded-xl border border-neutral-200 bg-white p-5">
@@ -471,6 +525,20 @@ export default function AvailabilityPage() {
           </div>
         </div>
       </main>
+
+      {leaveTo && (
+        <UnsavedChangesModal
+          saving={saving}
+          destination={leaveTo === "/add_hours/pricing" ? "Pricing" : "leave"}
+          onKeepEditing={() => setLeaveTo(null)}
+          onDiscard={() => {
+            const dest = leaveTo;
+            setLeaveTo(null);
+            goTo(dest);
+          }}
+          onSave={save}
+        />
+      )}
 
       {showBlock && (
         <UnavailableDaysModal
