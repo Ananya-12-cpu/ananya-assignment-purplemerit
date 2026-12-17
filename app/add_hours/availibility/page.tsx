@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon, icons } from "@/components/icons";
 import Sidebar from "@/components/sidebar";
+import UnavailableDaysModal from "@/components/unavailable-days-modal";
 
 type Range = { start: string; end: string };
 type Day = { name: string; enabled: boolean; ranges: Range[] };
@@ -25,10 +26,27 @@ const times = Array.from({ length: 48 }, (_, i) => {
   return `${h12}:${m} ${h < 12 ? "AM" : "PM"}`;
 });
 
+const toMin = (t: string) => {
+  const [hm, ap] = t.split(" ");
+  const [h, m] = hm.split(":").map(Number);
+  return ((h % 12) + (ap === "PM" ? 12 : 0)) * 60 + m;
+};
+
+const formatRange = (r: Range) => {
+  const [s, sap] = r.start.split(" ");
+  const eap = r.end.split(" ")[1];
+  return sap === eap ? `${s} – ${r.end}` : `${r.start} – ${r.end}`;
+};
+
+const sameHours = (a: Day, b: Day) =>
+  a.enabled === b.enabled &&
+  a.ranges.length === b.ranges.length &&
+  a.ranges.every((r, k) => r.start === b.ranges[k].start && r.end === b.ranges[k].end);
+
 const timezones = ["Asia/Kolkata (IST)", "UTC", "America/New_York (EST)", "Europe/London (GMT)", "Asia/Singapore (SGT)"];
 
 const selectCls =
-  "appearance-none rounded-md border border-neutral-200 bg-white py-1.5 pl-2.5 pr-6 text-[9px] text-neutral-800 outline-none focus:border-neutral-400";
+  "appearance-none rounded-md border border-neutral-200 bg-white py-1.5 pl-2.5 pr-6 text-[9px] text-neutral-900 outline-none focus:border-neutral-400";
 
 function Select({
   value,
@@ -47,7 +65,7 @@ function Select({
     <span className={`relative inline-block ${className}`}>
       <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={`${selectCls} w-full cursor-pointer`}>
         {options.map((o) => (
-          <option key={o}>{o}</option>
+          <option key={o} className="text-neutral-900">{o}</option>
         ))}
       </select>
       <Icon className="pointer-events-none absolute right-1.5 top-1/2 size-2.5 -translate-y-1/2 text-neutral-400">
@@ -75,13 +93,27 @@ export default function AvailabilityPage() {
   const [blocked, setBlocked] = useState<{ range: string; label: string }[]>([
     { range: "Oct 15–18", label: "Travelling" },
   ]);
-  const [dirty, setDirty] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [editing, setEditing] = useState<{ day: number; idx: number | null; start: string; end: string } | null>(null);
+  const [showBlock, setShowBlock] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [snapshot, setSnapshot] = useState(() =>
+    JSON.stringify({ days: initialDays, tz: timezones[0], rules: defaultRules, blocked: [{ range: "Oct 15–18", label: "Travelling" }] }),
+  );
+  const current = JSON.stringify({ days, tz, rules, blocked });
+  const dirty = current !== snapshot;
 
-  const touch = () => {
-    setDirty(true);
-    setSaved(false);
-  };
+  // Show "Saving…" briefly, then commit the snapshot so the button goes disabled
+  useEffect(() => {
+    if (!saving) return;
+    const t = setTimeout(() => {
+      setSnapshot(current);
+      setSaving(false);
+    }, 1000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [saving]);
+
+  const touch = () => {};
   const updateDay = (i: number, fn: (d: Day) => Day) => {
     setDays((ds) => ds.map((d, idx) => (idx === i ? fn(d) : d)));
     touch();
@@ -101,18 +133,36 @@ export default function AvailabilityPage() {
     });
   const setRange = (i: number, r: number, patch: Partial<Range>) =>
     updateDay(i, (d) => ({ ...d, ranges: d.ranges.map((x, idx) => (idx === r ? { ...x, ...patch } : x)) }));
-  const copyTo = (i: number) => {
+  const confirmEdit = () => {
+    if (!editing || toMin(editing.end) <= toMin(editing.start)) return;
+    const { day, idx, start, end } = editing;
+    updateDay(day, (d) => {
+      const ranges =
+        idx === null ? [...d.ranges, { start, end }] : d.ranges.map((x, k) => (k === idx ? { start, end } : x));
+      ranges.sort((a, b) => toMin(a.start) - toMin(b.start));
+      return { ...d, ranges };
+    });
+    setEditing(null);
+  };
+  const [copyFrom, setCopyFrom] = useState<number | null>(null);
+  const [copyTargets, setCopyTargets] = useState<number[]>([]);
+  const openCopy = (i: number) => {
+    setCopyFrom(i);
+    setCopyTargets(days.flatMap((d, idx) => (idx !== i && d.enabled && !sameHours(d, days[i]) ? [idx] : [])));
+  };
+  const applyCopy = () => {
+    if (copyFrom === null) return;
+    const src = days[copyFrom].ranges;
+    const targets = copyTargets.filter((t) => !sameHours(days[t], days[copyFrom]));
     setDays((ds) =>
-      ds.map((d, idx) =>
-        idx === i || !d.enabled ? d : { ...d, ranges: ds[i].ranges.map((r) => ({ ...r })) },
-      ),
+      ds.map((d, idx) => (targets.includes(idx) ? { ...d, enabled: true, ranges: src.map((r) => ({ ...r })) } : d)),
     );
     touch();
+    setCopyFrom(null);
   };
 
   const save = () => {
-    setDirty(false);
-    setSaved(true);
+    setSaving(true);
   };
 
   return (
@@ -151,10 +201,10 @@ export default function AvailabilityPage() {
             </span>
             <button
               onClick={save}
-              disabled={!dirty}
+              disabled={!dirty || saving}
               className="rounded-lg bg-neutral-900 px-3.5 py-2 text-[10px] font-medium text-white transition-colors enabled:hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
             >
-              {saved ? "Saved" : "Save availability"}
+              {saving ? "Saving…" : "Save availability"}
             </button>
           </div>
         </header>
@@ -185,55 +235,140 @@ export default function AvailabilityPage() {
                   <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                     {d.enabled ? (
                       <>
-                        {d.ranges.map((r, ri) => (
-                          <div key={ri} className="group flex items-center gap-1 rounded-md border border-neutral-200 px-1 py-0.5">
+                        {d.ranges.map((r, ri) =>
+                          editing?.day === i && editing.idx === ri ? null : (
+                            <div key={ri} className="flex items-center rounded-md border border-neutral-200">
+                              <button
+                                onClick={() => setEditing({ day: i, idx: ri, start: r.start, end: r.end })}
+                                className="px-3 py-1.5 text-[10px] text-neutral-800 hover:bg-neutral-50"
+                              >
+                                {formatRange(r)}
+                              </button>
+                              {d.ranges.length > 1 && (
+                                <button
+                                  aria-label="Remove time range"
+                                  onClick={() => removeRange(i, ri)}
+                                  className="pr-2 text-[11px] leading-none text-neutral-400 hover:text-neutral-800"
+                                >
+                                  ×
+                                </button>
+                              )}
+                            </div>
+                          ),
+                        )}
+                        {editing?.day === i ? (
+                          <div className="flex items-center gap-1.5 rounded-lg bg-neutral-100 p-1">
                             <Select
                               label={`${d.name} start`}
-                              value={r.start}
+                              value={editing.start}
                               options={times}
-                              onChange={(v) => setRange(i, ri, { start: v })}
-                              className="[&_select]:border-0"
+                              onChange={(v) => setEditing({ ...editing, start: v })}
                             />
                             <span className="text-[9px] text-neutral-400">–</span>
                             <Select
                               label={`${d.name} end`}
-                              value={r.end}
+                              value={editing.end}
                               options={times}
-                              onChange={(v) => setRange(i, ri, { end: v })}
-                              className="[&_select]:border-0"
+                              onChange={(v) => setEditing({ ...editing, end: v })}
                             />
-                            {d.ranges.length > 1 && (
-                              <button
-                                aria-label="Remove time range"
-                                onClick={() => removeRange(i, ri)}
-                                className="px-1 text-[11px] leading-none text-neutral-400 hover:text-neutral-800"
-                              >
-                                ×
-                              </button>
-                            )}
+                            <button
+                              aria-label="Confirm time range"
+                              onClick={confirmEdit}
+                              disabled={toMin(editing.end) <= toMin(editing.start)}
+                              className="flex size-6 items-center justify-center rounded-md bg-neutral-900 text-[11px] text-white disabled:bg-neutral-300"
+                            >
+                              ✓
+                            </button>
+                            <button
+                              aria-label="Cancel"
+                              onClick={() => setEditing(null)}
+                              className="flex size-6 items-center justify-center rounded-md text-[11px] text-neutral-500 hover:bg-neutral-200"
+                            >
+                              ×
+                            </button>
                           </div>
-                        ))}
-                        <button
-                          aria-label={`Add hours on ${d.name}`}
-                          onClick={() => addRange(i)}
-                          className="flex size-6 items-center justify-center rounded-md border border-neutral-200 text-[12px] text-neutral-700 hover:bg-neutral-50"
-                        >
-                          +
-                        </button>
+                        ) : (
+                          <button
+                            aria-label={`Add hours on ${d.name}`}
+                            onClick={() => setEditing({ day: i, idx: null, start: "7:00 PM", end: "9:00 PM" })}
+                            className="flex size-6 items-center justify-center rounded-md border border-neutral-200 text-[12px] text-neutral-700 hover:bg-neutral-50"
+                          >
+                            +
+                          </button>
+                        )}
                       </>
                     ) : (
                       <span className="text-[9px] text-neutral-400">Unavailable</span>
                     )}
                   </div>
 
-                  <button
-                    onClick={() => copyTo(i)}
-                    disabled={!d.enabled}
-                    title="Copy these hours to all other enabled days"
-                    className="ml-auto text-[9px] text-neutral-500 enabled:hover:text-neutral-900 disabled:opacity-60"
-                  >
-                    Copy
-                  </button>
+                  <div className="relative ml-auto">
+                    <button
+                      onClick={() => (copyFrom === i ? setCopyFrom(null) : openCopy(i))}
+                      disabled={!d.enabled}
+                      className={`text-[9px] disabled:opacity-60 enabled:hover:text-neutral-900 ${copyFrom === i ? "font-medium text-neutral-900" : "text-neutral-500"}`}
+                    >
+                      Copy
+                    </button>
+                    {copyFrom === i && (
+                      <>
+                        <div className="fixed inset-0 z-10" onClick={() => setCopyFrom(null)} />
+                        <div className="absolute right-0 top-full z-20 mt-2 w-[250px] rounded-xl border border-neutral-200 bg-white p-3.5 shadow-xl">
+                          <p className="text-[10px] font-semibold text-neutral-900">Copy {d.name}&apos;s hours to</p>
+                          <p className="mt-1 text-[8.5px] text-neutral-500">{d.ranges.map(formatRange).join(", ")}</p>
+                          {(() => {
+                            const same = days.filter((t, ti) => ti !== i && sameHours(t, d));
+                            return same.length > 0 ? (
+                              <p className="mt-2.5 rounded-md bg-neutral-100 px-2.5 py-2 text-[8.5px] leading-relaxed text-neutral-600">
+                                {same.map((t) => t.name.slice(0, 3)).join(", ").replace(/, ([^,]*)$/, " and $1")}{" "}
+                                {same.length === 1 ? "already has" : "already have"} these hours — nothing to copy there.
+                              </p>
+                            ) : null;
+                          })()}
+                          <ul className="mt-3 space-y-2.5">
+                            {days.map((t, ti) => {
+                              if (ti === i) return null;
+                              const isSame = sameHours(t, d);
+                              return (
+                                <li key={t.name}>
+                                  <label className={`flex items-center gap-2.5 ${isSame ? "cursor-default" : "cursor-pointer"}`}>
+                                    <input
+                                      type="checkbox"
+                                      className="size-3.5 cursor-pointer accent-neutral-900 disabled:cursor-default disabled:opacity-40"
+                                      disabled={isSame}
+                                      checked={isSame || copyTargets.includes(ti)}
+                                      onChange={() =>
+                                        setCopyTargets((c) => (c.includes(ti) ? c.filter((x) => x !== ti) : [...c, ti]))
+                                      }
+                                    />
+                                    <span className={`text-[10px] ${isSame ? "text-neutral-400" : "text-neutral-900"}`}>{t.name}</span>
+                                    {isSame && <span className="ml-auto text-[8px] text-neutral-400">Same hours</span>}
+                                    {!isSame && !t.enabled && <span className="ml-auto text-[8px] text-neutral-400">Turns it on</span>}
+                                  </label>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                          <p className="mt-3 text-[8.5px] text-neutral-400">Replaces the hours on the days you pick.</p>
+                          <div className="mt-3 flex justify-end gap-2">
+                            <button
+                              onClick={() => setCopyFrom(null)}
+                              className="rounded-lg border border-neutral-200 px-3 py-1.5 text-[9px] font-medium hover:bg-neutral-50"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              onClick={applyCopy}
+                              disabled={copyTargets.length === 0}
+                              className="rounded-lg bg-neutral-900 px-3 py-1.5 text-[9px] font-medium text-white disabled:bg-neutral-200 disabled:text-neutral-400"
+                            >
+                              {copyTargets.length === 1 ? `Copy to ${days[copyTargets[0]].name}` : `Copy to ${copyTargets.length} days`}
+                            </button>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
@@ -275,11 +410,8 @@ export default function AvailabilityPage() {
                 </div>
               ))}
               <button
-                onClick={() => {
-                  setBlocked((x) => [...x, { range: "Nov 1–2", label: "Day off" }]);
-                  touch();
-                }}
-                className="mt-3 w-full rounded-lg border border-neutral-200 py-2 text-[10px] font-medium hover:bg-neutral-50"
+                onClick={() => setShowBlock(true)}
+                className="mt-3 w-full rounded-lg border border-neutral-200 py-2 text-[10px] font-medium text-neutral-900 hover:bg-neutral-50"
               >
                 Add unavailable days
               </button>
@@ -337,15 +469,25 @@ export default function AvailabilityPage() {
         </div>
       </main>
 
+      {showBlock && (
+        <UnavailableDaysModal
+          onClose={() => setShowBlock(false)}
+          onAdd={(range, label) => {
+            setBlocked((x) => [...x, { range, label }]);
+            touch();
+          }}
+        />
+      )}
+
       <div className="fixed bottom-5 right-5 flex items-center gap-3 rounded-full border border-neutral-200 bg-white py-1.5 pl-4 pr-1.5 shadow-lg">
         <Icon className="size-3 text-neutral-500">{icons.globe}</Icon>
         <span className="leading-tight">
-          <span className="block text-[7px] text-neutral-500">Your booking page</span>
-          <span className="block text-[9px] font-semibold">creator.link/aisha</span>
+          <span className="block text-[15px] text-neutral-700">Your booking page</span>
+          <span className="block text-neutral-900 text-[15px] font-semibold">creator.link/aisha</span>
         </span>
         <button
           onClick={() => navigator.clipboard?.writeText("https://creator.link/aisha")}
-          className="rounded-full border border-neutral-200 px-3 py-1.5 text-[9px] font-medium hover:bg-neutral-50"
+          className="rounded-full border border-neutral-600 px-3 py-1.5 text-[9px] font-medium text-gray-700 hover:bg-neutral-50"
         >
           Copy
         </button>
