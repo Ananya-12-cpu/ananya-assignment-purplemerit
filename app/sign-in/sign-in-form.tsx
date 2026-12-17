@@ -2,10 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { z } from "zod";
+import {
+  OTP_LENGTH,
+  identifierSchemas,
+  otpSchema,
+  signInPasswordSchema,
+  signUpPasswordSchema,
+} from "@/lib/schemas";
 
 type Method = "email" | "phone";
 
-const OTP_LENGTH = 6;
 const RESEND_SECONDS = 30;
 
 const COPY = {
@@ -29,30 +38,49 @@ const COPY = {
   },
 } as const;
 
-function isValid(method: Method, value: string) {
-  const v = value.trim();
-  return method === "email"
-    ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
-    : v.replace(/\D/g, "").length >= 10;
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <p role="alert" className="mt-1.5 text-[11px] text-red-600">
+      {message}
+    </p>
+  );
 }
 
 export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) {
   const isSignUp = mode === "signup";
   const router = useRouter();
   const [method, setMethod] = useState<Method>("email");
-  const [value, setValue] = useState("");
   const [step, setStep] = useState<"identify" | "password" | "reset" | "sent" | "otp">("identify");
-  const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(""));
   const [seconds, setSeconds] = useState(RESEND_SECONDS);
   const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
-  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const c = COPY[method];
-  const valid = isValid(method, value);
+
+  const identifyForm = useForm<{ identifier: string }>({
+    resolver: zodResolver(identifierSchemas[method]),
+    defaultValues: { identifier: "" },
+    mode: "onChange",
+  });
+  const passwordForm = useForm<{ password: string }>({
+    resolver: zodResolver(isSignUp ? signUpPasswordSchema : signInPasswordSchema),
+    defaultValues: { password: "" },
+    mode: "onChange",
+  });
+  const otpForm = useForm<z.input<typeof otpSchema>>({
+    resolver: zodResolver(otpSchema),
+    defaultValues: { otp: Array(OTP_LENGTH).fill("") },
+    mode: "onChange",
+  });
+
+  const value = useWatch({ control: identifyForm.control, name: "identifier" });
+  const otp = useWatch({ control: otpForm.control, name: "otp" });
+  const identifierError = identifyForm.formState.errors.identifier?.message;
+  const passwordError = passwordForm.formState.errors.password?.message;
 
   function switchMethod() {
     setMethod(method === "email" ? "phone" : "email");
-    setValue("");
+    identifyForm.reset({ identifier: "" });
   }
 
   useEffect(() => {
@@ -61,35 +89,31 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
     return () => clearTimeout(t);
   }, [step, seconds]);
 
-  function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!valid) return;
+  const onSubmit = identifyForm.handleSubmit(() => {
     if (method === "phone") {
       // TODO: request the verification code from the auth backend.
       startOtp();
       return;
     }
     setStep("password");
-  }
+  });
 
   function startOtp() {
-    setOtp(Array(OTP_LENGTH).fill(""));
+    otpForm.reset({ otp: Array(OTP_LENGTH).fill("") });
     setSeconds(RESEND_SECONDS);
     setStep("otp");
   }
 
   function setDigit(i: number, raw: string) {
     const digits = raw.replace(/\D/g, "");
+    const next = [...otp];
     if (!digits) {
-      setOtp((o) => o.map((d, j) => (j === i ? "" : d)));
-      return;
-    }
-    setOtp((o) => {
-      const next = [...o];
+      next[i] = "";
+    } else {
       digits.slice(0, OTP_LENGTH - i).split("").forEach((d, k) => (next[i + k] = d));
-      return next;
-    });
-    otpRefs.current[Math.min(i + digits.length, OTP_LENGTH - 1)]?.focus();
+    }
+    otpForm.setValue("otp", next, { shouldValidate: true });
+    if (digits) otpRefs.current[Math.min(i + digits.length, OTP_LENGTH - 1)]?.focus();
   }
 
   function onOtpKeyDown(i: number, e: React.KeyboardEvent<HTMLInputElement>) {
@@ -98,27 +122,19 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
     if (e.key === "ArrowRight" && i < OTP_LENGTH - 1) otpRefs.current[i + 1]?.focus();
   }
 
-  const otpComplete = otp.every(Boolean);
-
-  function onVerify(e: React.FormEvent) {
-    e.preventDefault();
-    if (!otpComplete) return;
+  const onVerify = otpForm.handleSubmit(() => {
     // TODO: verify the code with the auth backend.
     router.push("/profile");
-  }
+  });
 
-  const passwordValid = password.length >= 8;
-
-  function onCreate(e: React.FormEvent) {
-    e.preventDefault();
-    if (!passwordValid) return;
+  const onCreate = passwordForm.handleSubmit(() => {
     // TODO: wire up to the auth backend.
     router.push("/profile");
-  }
+  });
 
   function backToIdentify() {
     setStep("identify");
-    setPassword("");
+    passwordForm.reset({ password: "" });
     setShowPassword(false);
   }
 
@@ -192,11 +208,12 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
 
           <button
             type="submit"
-            disabled={!otpComplete}
+            disabled={!otpForm.formState.isValid}
             className="mt-4 h-10 w-full rounded-md bg-[#222] text-xs font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400"
           >
             Verify
           </button>
+          <FieldError message={otpForm.formState.errors.otp?.message} />
         </form>
       </div>
     );
@@ -305,13 +322,12 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
           <div className="relative">
             <input
               type={showPassword ? "text" : "password"}
-              name="password"
               autoComplete={isSignUp ? "new-password" : "current-password"}
               autoFocus
               placeholder={isSignUp ? "Create a password" : "Enter your password"}
               aria-label="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={!!passwordError}
+              {...passwordForm.register("password")}
               className="h-10 w-full rounded-md border border-neutral-200 bg-white pr-10 pl-3 text-xs text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-neutral-500"
             />
             <button
@@ -327,6 +343,7 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
               </svg>
             </button>
           </div>
+          <FieldError message={passwordError} />
 
           {isSignUp ? (
             <p className="mt-2 text-[11px] text-neutral-500">
@@ -346,7 +363,7 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
 
           <button
             type="submit"
-            disabled={!passwordValid}
+            disabled={!passwordForm.formState.isValid}
             className="mt-4 h-10 w-full rounded-md bg-[#222] text-xs font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400"
           >
             {isSignUp ? "Create Account" : "Sign in"}
@@ -389,21 +406,19 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
 
         <input
           id="identifier"
-          name="identifier"
           type={c.type}
           inputMode={c.inputMode}
           autoComplete={c.autoComplete}
           placeholder={c.placeholder}
-          value={value}
-          onChange={(e) => {
-            setValue(e.target.value);
-          }}
+          aria-invalid={!!identifierError}
+          {...identifyForm.register("identifier")}
           className="mt-2 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-xs text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-neutral-500"
         />
+        <FieldError message={identifierError} />
 
         <button
           type="submit"
-          disabled={!valid}
+          disabled={!identifyForm.formState.isValid}
           className="mt-4 h-10 w-full rounded-md bg-[#222] text-xs font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400"
         >
           {c.cta}

@@ -2,10 +2,22 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { profileSchema, type ProfileValues } from "@/lib/schemas";
 import { ImageCropper } from "./image-cropper";
 
 const inputClass =
   "mt-1.5 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-xs text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-neutral-500";
+
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <p role="alert" className="mt-1 text-[11px] text-red-600">
+      {message}
+    </p>
+  );
+}
 
 export function ProfileForm() {
   const router = useRouter();
@@ -13,20 +25,23 @@ export function ProfileForm() {
   const [avatar, setAvatar] = useState<string | null>(null);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [username, setUsername] = useState("");
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors, isValid },
+  } = useForm<ProfileValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: { firstName: "", lastName: "", username: "" },
+    mode: "onChange",
+  });
+  const username = useWatch({ control, name: "username" });
 
   useEffect(() => {
     return () => {
       if (avatar) URL.revokeObjectURL(avatar);
     };
   }, [avatar]);
-
-  const valid =
-    firstName.trim() !== "" &&
-    lastName.trim() !== "" &&
-    username.trim() !== "";
 
   function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -54,16 +69,14 @@ export function ProfileForm() {
     closeCropper();
   }
 
-  function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!valid) return;
+  const onSubmit = handleSubmit((data) => {
     // TODO: persist profile to the backend.
     const params = new URLSearchParams({
-      username: username.trim(),
-      name: `${firstName.trim()} ${lastName.trim()}`,
+      username: data.username,
+      name: `${data.firstName} ${data.lastName}`,
     });
     router.push(`/create-website?${params}`);
-  }
+  });
 
   return (
     <>
@@ -125,13 +138,13 @@ export function ProfileForm() {
             </label>
             <input
               id="first-name"
-              name="firstName"
               autoComplete="given-name"
               placeholder="First name"
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
+              aria-invalid={!!errors.firstName}
+              {...register("firstName")}
               className={inputClass}
             />
+            <FieldError message={errors.firstName?.message} />
           </div>
           <div>
             <label htmlFor="last-name" className="text-[11px] font-medium text-neutral-800">
@@ -139,13 +152,13 @@ export function ProfileForm() {
             </label>
             <input
               id="last-name"
-              name="lastName"
               autoComplete="family-name"
               placeholder="Last name"
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
+              aria-invalid={!!errors.lastName}
+              {...register("lastName")}
               className={inputClass}
             />
+            <FieldError message={errors.lastName?.message} />
           </div>
         </div>
 
@@ -155,15 +168,20 @@ export function ProfileForm() {
           </label>
           <input
             id="username"
-            name="username"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
             placeholder="Choose a username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s/g, ""))}
+            aria-invalid={!!errors.username}
+            {...register("username", {
+              setValueAs: (v: string) => v.toLowerCase().replace(/\s/g, ""),
+              onChange: (e) => {
+                e.target.value = e.target.value.toLowerCase().replace(/\s/g, "");
+              },
+            })}
             className={inputClass}
           />
+          <FieldError message={errors.username?.message} />
         </div>
 
         <p className="mt-3 text-center text-[10px] text-neutral-500">
@@ -172,7 +190,7 @@ export function ProfileForm() {
 
         <button
           type="submit"
-          disabled={!valid}
+          disabled={!isValid}
           className="mt-4 h-10 w-full rounded-md bg-[#18181b] text-xs font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400"
         >
           Continue
