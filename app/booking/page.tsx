@@ -12,7 +12,9 @@ function RequestCard() {
           P
         </span>
         <div className="flex-1">
-          <p className="text-[11px] font-semibold leading-tight">Priya Sharma</p>
+          <p className="text-[11px] font-semibold leading-tight">
+            Priya Sharma
+          </p>
           <p className="text-[9px] leading-tight text-neutral-500">
             Video · 30 min · Thu 4:00 PM
           </p>
@@ -142,7 +144,9 @@ function Onboarding() {
       <Sidebar />
       <main className="min-w-0 flex-1 px-5 py-6 sm:px-6">
         <header>
-          <h1 className="text-2xl text-black font-semibold tracking-tight">Bookings</h1>
+          <h1 className="text-2xl text-black font-semibold tracking-tight">
+            Bookings
+          </h1>
           <p className="mt-0.5 text-[12px] text-neutral-500">
             Get booked for 1:1 calls by fans and brands.
           </p>

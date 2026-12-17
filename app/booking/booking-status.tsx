@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Icon, icons } from "@/components/icons";
 import Sidebar from "@/components/sidebar";
+import { upcoming } from "@/lib/upcoming-calls";
 
 const stats = [
   "Total live streams",
@@ -17,11 +18,6 @@ const requests = [
   { initial: "R", name: "Rohan Mehta", kind: "Voice · 15 min", note: "@rohan.lifts · Booked 2 calls before", price: "₹800", when: "Fri, Oct 9 · 11:00 – 11:15 AM", respond: "Respond in 40h", handle: "@rohan.lifts", since: "Fan since Jun 2026", badge: "Booked 2 calls before", callType: "Voice call · 15 min", whenLong: "Fri, Oct 9 · 11:00 – 11:15 AM IST", conflict: "", message: "Quick fitness Q&A, following up on our last call." },
 ];
 
-const upcoming = [
-  { dow: "Today", day: "5", initial: "K", name: "Kabir Singh", time: "4:00 – 4:30 PM", mode: "Video", mins: "30 min", price: "₹1,500", live: true },
-  { dow: "Wed", day: "7", initial: "A", name: "Ananya Rao", time: "6:00 – 6:15 PM", mode: "Voice", mins: "15 min", price: "₹800", live: false },
-  { dow: "Sat", day: "10", initial: "M", name: "Meera Iyer", time: "12:00 – 12:30 PM", mode: "Video", mins: "30 min", price: "₹1,500", live: false },
-];
 
 function ModeIcon({ mode }: { mode: string }) {
   return (
