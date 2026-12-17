@@ -41,7 +41,7 @@ const COPY = {
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <p role="alert" className="mt-1.5 text-[11px] text-red-600">
+    <p role="alert" className="mt-1.5 text-[13px] text-red-600">
       {message}
     </p>
   );
@@ -154,10 +154,10 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
           </svg>
         </button>
 
-        <h1 id="sign-in-title" className="mt-6 text-sm font-semibold text-neutral-800">
+        <h1 id="sign-in-title" className="mt-6 text-base font-semibold text-neutral-800">
           Enter verification code
         </h1>
-        <p className="mt-1 text-xs text-neutral-500">
+        <p className="mt-1 text-sm text-neutral-500">
           We sent a 6-digit code to {value.trim()}.
         </p>
 
@@ -178,12 +178,12 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
                 autoFocus={i === 0}
                 maxLength={OTP_LENGTH}
                 aria-label={`Digit ${i + 1}`}
-                className="size-10 rounded-md border border-neutral-200 bg-white text-center text-sm text-neutral-900 outline-none focus:border-neutral-500"
+                className="size-10 rounded-md border border-neutral-200 bg-white text-center text-base text-neutral-900 outline-none focus:border-neutral-500"
               />
             ))}
           </div>
 
-          <p className="mt-4 text-center text-[11px] text-neutral-500">
+          <p className="mt-4 text-center text-[13px] text-neutral-500">
             Didn&apos;t get a code?{" "}
             {seconds > 0 ? (
               <>
@@ -209,7 +209,7 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
           <button
             type="submit"
             disabled={!otpForm.formState.isValid}
-            className="mt-4 h-10 w-full rounded-md bg-[#222] text-xs font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400"
+            className="mt-4 h-10 w-full rounded-md bg-[#222] text-sm font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400"
           >
             Verify
           </button>
@@ -234,17 +234,17 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
           </svg>
         </button>
 
-        <div className="mt-4 flex h-10 items-center justify-between rounded-md bg-[#f0eeea] px-3 text-xs text-neutral-800">
+        <div className="mt-4 flex h-10 items-center justify-between rounded-md bg-[#f0eeea] px-3 text-sm text-neutral-800">
           <span className="truncate">{value.trim()}</span>
           <button type="button" onClick={backToIdentify} className="ml-3 font-semibold hover:underline">
             Edit
           </button>
         </div>
 
-        <h1 id="sign-in-title" className="mt-6 text-sm font-semibold text-neutral-800">
+        <h1 id="sign-in-title" className="mt-6 text-base font-semibold text-neutral-800">
           {sent ? "Check your inbox" : "Reset your password"}
         </h1>
-        <p className="mt-1 text-xs text-neutral-500">
+        <p className="mt-1 text-sm text-neutral-500">
           {sent
             ? `We've sent a password reset link to ${value.trim()}.`
             : "We'll send a reset link to the email above."}
@@ -255,11 +255,11 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
             <button
               type="button"
               onClick={backToIdentify}
-              className="mt-4 h-10 w-full rounded-md bg-[#222] text-xs font-medium text-white transition-colors hover:bg-black"
+              className="mt-4 h-10 w-full rounded-md bg-[#222] text-sm font-medium text-white transition-colors hover:bg-black"
             >
               Back to Log In
             </button>
-            <p className="mt-4 text-[11px] text-neutral-500">
+            <p className="mt-4 text-[13px] text-neutral-500">
               Didn&apos;t get it?{" "}
               <button
                 type="button"
@@ -279,7 +279,7 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
               // TODO: request the reset link from the auth backend.
               setStep("sent");
             }}
-            className="mt-4 h-10 w-full rounded-md bg-[#222] text-xs font-medium text-white transition-colors hover:bg-black"
+            className="mt-4 h-10 w-full rounded-md bg-[#222] text-sm font-medium text-white transition-colors hover:bg-black"
           >
             Send Reset Link
           </button>
@@ -302,18 +302,18 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
           </svg>
         </button>
 
-        <div className="mt-4 flex h-10 items-center justify-between rounded-md bg-[#f0eeea] px-3 text-xs text-neutral-800">
+        <div className="mt-4 flex h-10 items-center justify-between rounded-md bg-[#f0eeea] px-3 text-sm text-neutral-800">
           <span className="truncate">{value.trim()}</span>
           <button type="button" onClick={backToIdentify} className="ml-3 font-semibold hover:underline">
             Edit
           </button>
         </div>
 
-        <h1 id="sign-in-title" className="mt-6 text-sm font-semibold text-neutral-800">
+        <h1 id="sign-in-title" className="mt-6 text-base font-semibold text-neutral-800">
           {isSignUp ? "Create a password" : "Enter your password"}
         </h1>
         {isSignUp && (
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-sm text-neutral-500">
             You&apos;re creating a new Creators.app account.
           </p>
         )}
@@ -328,7 +328,7 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
               aria-label="Password"
               aria-invalid={!!passwordError}
               {...passwordForm.register("password")}
-              className="h-10 w-full rounded-md border border-neutral-200 bg-white pr-10 pl-3 text-xs text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-neutral-500"
+              className="h-10 w-full rounded-md border border-neutral-200 bg-white pr-10 pl-3 text-sm text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-neutral-500"
             />
             <button
               type="button"
@@ -346,7 +346,7 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
           <FieldError message={passwordError} />
 
           {isSignUp ? (
-            <p className="mt-2 text-[11px] text-neutral-500">
+            <p className="mt-2 text-[13px] text-neutral-500">
               Use 8+ characters with a mix of letters, numbers &amp; symbols.
             </p>
           ) : (
@@ -354,7 +354,7 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
               <button
                 type="button"
                 onClick={() => setStep("reset")}
-                className="text-xs text-neutral-600 hover:text-neutral-900 hover:underline font-semibold"
+                className="text-sm text-neutral-600 hover:text-neutral-900 hover:underline font-semibold"
               >
                 Forgot password?
               </button>
@@ -364,7 +364,7 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
           <button
             type="submit"
             disabled={!passwordForm.formState.isValid}
-            className="mt-4 h-10 w-full rounded-md bg-[#222] text-xs font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400"
+            className="mt-4 h-10 w-full rounded-md bg-[#222] text-sm font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400"
           >
             {isSignUp ? "Create Account" : "Sign in"}
           </button>
@@ -381,23 +381,23 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
         />
         <h1
           id="sign-in-title"
-          className="mt-6 text-center text-base font-semibold text-neutral-800"
+          className="mt-6 text-center text-lg font-semibold text-neutral-800"
         >
           Welcome to Creators.app
         </h1>
-        <p className="mt-1.5 text-center text-xs text-neutral-500">
+        <p className="mt-1.5 text-center text-sm text-neutral-500">
           Please sign in or sign up below.
         </p>
 
       <form onSubmit={onSubmit} noValidate className="mt-7">
         <div className="flex items-center justify-between">
-          <label htmlFor="identifier" className="text-xs font-medium text-neutral-800">
+          <label htmlFor="identifier" className="text-sm font-medium text-neutral-800">
             {c.label}
           </label>
           <button
             type="button"
             onClick={switchMethod}
-            className="flex items-center gap-1.5 text-xs text-neutral-600 hover:text-neutral-900"
+            className="flex items-center gap-1.5 text-sm text-neutral-600 hover:text-neutral-900"
           >
             {method === "phone" ? <MailIcon /> : <span aria-hidden className="size-2.5 rounded-[2px] border border-neutral-400" />}
             {c.toggle}
@@ -412,14 +412,14 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
           placeholder={c.placeholder}
           aria-invalid={!!identifierError}
           {...identifyForm.register("identifier")}
-          className="mt-2 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-xs text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-neutral-500"
+          className="mt-2 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-neutral-500"
         />
         <FieldError message={identifierError} />
 
         <button
           type="submit"
           disabled={!identifyForm.formState.isValid}
-          className="mt-4 h-10 w-full rounded-md bg-[#222] text-xs font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400"
+          className="mt-4 h-10 w-full rounded-md bg-[#222] text-sm font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400"
         >
           {c.cta}
         </button>
@@ -432,14 +432,14 @@ export function SignInForm({ mode = "signin" }: { mode?: "signin" | "signup" }) 
       <div className="mt-6 flex flex-col gap-2">
         <button
           type="button"
-          className="flex h-9 w-full items-center justify-center gap-2 rounded-md border border-neutral-200 bg-neutral-50 text-xs font-medium text-neutral-800 transition-colors hover:bg-neutral-100"
+          className="flex h-9 w-full items-center justify-center gap-2 rounded-md border border-neutral-200 bg-neutral-50 text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-100"
         >
           <GoogleIcon />
           Sign in with Google
         </button>
         <button
           type="button"
-          className="flex h-9 w-full items-center justify-center gap-2 rounded-md border border-neutral-200 bg-neutral-50 text-xs font-medium text-neutral-800 transition-colors hover:bg-neutral-100"
+          className="flex h-9 w-full items-center justify-center gap-2 rounded-md border border-neutral-200 bg-neutral-50 text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-100"
         >
           <AppleIcon />
           Sign in with Apple

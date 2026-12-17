@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon, icons } from "@/components/icons";
 import Sidebar from "@/components/sidebar";
@@ -46,7 +47,7 @@ const sameHours = (a: Day, b: Day) =>
 const timezones = ["Asia/Kolkata (IST)", "UTC", "America/New_York (EST)", "Europe/London (GMT)", "Asia/Singapore (SGT)"];
 
 const selectCls =
-  "appearance-none rounded-md border border-neutral-200 bg-white py-1.5 pl-2.5 pr-6 text-[9px] text-neutral-900 outline-none focus:border-neutral-400";
+  "appearance-none rounded-md border border-neutral-200 bg-white py-1.5 pl-2.5 pr-6 text-[11px] text-neutral-900 outline-none focus:border-neutral-400";
 
 function Select({
   value,
@@ -78,7 +79,7 @@ function Select({
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="rounded-xl border border-neutral-200 bg-white p-4">
-      <h2 className="text-[11px] font-semibold text-neutral-900">{title}</h2>
+      <h2 className="text-[13px] font-semibold text-neutral-900">{title}</h2>
       {children}
     </section>
   );
@@ -87,6 +88,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 const defaultRules = { gap: "15 min", notice: "24 hours", ahead: "30 days ahead" };
 
 export default function AvailabilityPage() {
+  const router = useRouter();
   const [days, setDays] = useState(initialDays);
   const [tz, setTz] = useState(timezones[0]);
   const [rules, setRules] = useState(defaultRules);
@@ -108,6 +110,7 @@ export default function AvailabilityPage() {
     const t = setTimeout(() => {
       setSnapshot(current);
       setSaving(false);
+      router.push("/booking?setup=done");
     }, 1000);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -169,15 +172,15 @@ export default function AvailabilityPage() {
     <div className="flex min-h-screen bg-white">
       <Sidebar />
       <main className="min-w-0 flex-1 px-5 pb-24 pt-6 sm:px-8">
-        <Link href="/booking" className="inline-flex items-center gap-1 text-[9px] text-neutral-500 hover:text-neutral-800">
+        <Link href="/booking" className="inline-flex items-center gap-1 text-[11px] text-neutral-500 hover:text-neutral-800">
           <Icon className="size-2.5 rotate-180">{icons.arrowLine}</Icon>
           Bookings
         </Link>
 
         <header className="mt-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-xl font-semibold tracking-tight">Availability</h1>
-            <p className="mt-0.5 text-[10px] text-neutral-500">
+            <h1 className="text-2xl font-semibold tracking-tight">Availability</h1>
+            <p className="mt-0.5 text-[12px] text-neutral-500">
               Set when people can book you, and what your calls cost.
             </p>
           </div>
@@ -191,7 +194,7 @@ export default function AvailabilityPage() {
                   setTz(e.target.value);
                   touch();
                 }}
-                className="cursor-pointer appearance-none rounded-lg border border-neutral-200 bg-white py-2 pl-7 pr-7 text-[10px] text-neutral-800 outline-none focus:border-neutral-400"
+                className="cursor-pointer appearance-none rounded-lg border border-neutral-200 bg-white py-2 pl-7 pr-7 text-[12px] text-neutral-800 outline-none focus:border-neutral-400"
               >
                 {timezones.map((t) => (
                   <option key={t}>{t}</option>
@@ -202,7 +205,7 @@ export default function AvailabilityPage() {
             <button
               onClick={save}
               disabled={!dirty || saving}
-              className="rounded-lg bg-neutral-900 px-3.5 py-2 text-[10px] font-medium text-white transition-colors enabled:hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+              className="rounded-lg bg-neutral-900 px-3.5 py-2 text-[12px] font-medium text-white transition-colors enabled:hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
             >
               {saving ? "Saving…" : "Save availability"}
             </button>
@@ -211,8 +214,8 @@ export default function AvailabilityPage() {
 
         <div className="mt-5 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
           <section className="rounded-xl border border-neutral-200 bg-white p-5">
-            <h2 className="text-[12px] font-semibold">Weekly hours</h2>
-            <p className="mt-1 max-w-md text-[9px] leading-relaxed text-neutral-500">
+            <h2 className="text-[14px] font-semibold">Weekly hours</h2>
+            <p className="mt-1 max-w-md text-[11px] leading-relaxed text-neutral-500">
               Set when you&apos;re free. Fans and brands book from these hours — you approve every request. Brand calls
               follow your AI agent&apos;s hours while it&apos;s on.
             </p>
@@ -227,7 +230,7 @@ export default function AvailabilityPage() {
                       onChange={() => toggle(i)}
                       className="size-3.5 cursor-pointer accent-neutral-900"
                     />
-                    <span className={`text-[10px] font-medium ${d.enabled ? "text-neutral-900" : "text-neutral-400"}`}>
+                    <span className={`text-[12px] font-medium ${d.enabled ? "text-neutral-900" : "text-neutral-400"}`}>
                       {d.name}
                     </span>
                   </label>
@@ -240,7 +243,7 @@ export default function AvailabilityPage() {
                             <div key={ri} className="flex items-center rounded-md border border-neutral-200">
                               <button
                                 onClick={() => setEditing({ day: i, idx: ri, start: r.start, end: r.end })}
-                                className="px-3 py-1.5 text-[10px] text-neutral-800 hover:bg-neutral-50"
+                                className="px-3 py-1.5 text-[12px] text-neutral-800 hover:bg-neutral-50"
                               >
                                 {formatRange(r)}
                               </button>
@@ -248,7 +251,7 @@ export default function AvailabilityPage() {
                                 <button
                                   aria-label="Remove time range"
                                   onClick={() => removeRange(i, ri)}
-                                  className="pr-2 text-[11px] leading-none text-neutral-400 hover:text-neutral-800"
+                                  className="pr-2 text-[13px] leading-none text-neutral-400 hover:text-neutral-800"
                                 >
                                   ×
                                 </button>
@@ -264,7 +267,7 @@ export default function AvailabilityPage() {
                               options={times}
                               onChange={(v) => setEditing({ ...editing, start: v })}
                             />
-                            <span className="text-[9px] text-neutral-400">–</span>
+                            <span className="text-[11px] text-neutral-400">–</span>
                             <Select
                               label={`${d.name} end`}
                               value={editing.end}
@@ -275,14 +278,14 @@ export default function AvailabilityPage() {
                               aria-label="Confirm time range"
                               onClick={confirmEdit}
                               disabled={toMin(editing.end) <= toMin(editing.start)}
-                              className="flex size-6 items-center justify-center rounded-md bg-neutral-900 text-[11px] text-white disabled:bg-neutral-300"
+                              className="flex size-6 items-center justify-center rounded-md bg-neutral-900 text-[13px] text-white disabled:bg-neutral-300"
                             >
                               ✓
                             </button>
                             <button
                               aria-label="Cancel"
                               onClick={() => setEditing(null)}
-                              className="flex size-6 items-center justify-center rounded-md text-[11px] text-neutral-500 hover:bg-neutral-200"
+                              className="flex size-6 items-center justify-center rounded-md text-[13px] text-neutral-500 hover:bg-neutral-200"
                             >
                               ×
                             </button>
@@ -291,14 +294,14 @@ export default function AvailabilityPage() {
                           <button
                             aria-label={`Add hours on ${d.name}`}
                             onClick={() => setEditing({ day: i, idx: null, start: "7:00 PM", end: "9:00 PM" })}
-                            className="flex size-6 items-center justify-center rounded-md border border-neutral-200 text-[12px] text-neutral-700 hover:bg-neutral-50"
+                            className="flex size-6 items-center justify-center rounded-md border border-neutral-200 text-[14px] text-neutral-700 hover:bg-neutral-50"
                           >
                             +
                           </button>
                         )}
                       </>
                     ) : (
-                      <span className="text-[9px] text-neutral-400">Unavailable</span>
+                      <span className="text-[11px] text-neutral-400">Unavailable</span>
                     )}
                   </div>
 
@@ -306,7 +309,7 @@ export default function AvailabilityPage() {
                     <button
                       onClick={() => (copyFrom === i ? setCopyFrom(null) : openCopy(i))}
                       disabled={!d.enabled}
-                      className={`text-[9px] disabled:opacity-60 enabled:hover:text-neutral-900 ${copyFrom === i ? "font-medium text-neutral-900" : "text-neutral-500"}`}
+                      className={`text-[11px] disabled:opacity-60 enabled:hover:text-neutral-900 ${copyFrom === i ? "font-medium text-neutral-900" : "text-neutral-500"}`}
                     >
                       Copy
                     </button>
@@ -314,7 +317,7 @@ export default function AvailabilityPage() {
                       <>
                         <div className="fixed inset-0 z-10" onClick={() => setCopyFrom(null)} />
                         <div className="absolute right-0 top-full z-20 mt-2 w-[250px] rounded-xl border border-neutral-200 bg-white p-3.5 shadow-xl">
-                          <p className="text-[10px] font-semibold text-neutral-900">Copy {d.name}&apos;s hours to</p>
+                          <p className="text-[12px] font-semibold text-neutral-900">Copy {d.name}&apos;s hours to</p>
                           <p className="mt-1 text-[8.5px] text-neutral-500">{d.ranges.map(formatRange).join(", ")}</p>
                           {(() => {
                             const same = days.filter((t, ti) => ti !== i && sameHours(t, d));
@@ -341,9 +344,9 @@ export default function AvailabilityPage() {
                                         setCopyTargets((c) => (c.includes(ti) ? c.filter((x) => x !== ti) : [...c, ti]))
                                       }
                                     />
-                                    <span className={`text-[10px] ${isSame ? "text-neutral-400" : "text-neutral-900"}`}>{t.name}</span>
-                                    {isSame && <span className="ml-auto text-[8px] text-neutral-400">Same hours</span>}
-                                    {!isSame && !t.enabled && <span className="ml-auto text-[8px] text-neutral-400">Turns it on</span>}
+                                    <span className={`text-[12px] ${isSame ? "text-neutral-400" : "text-neutral-900"}`}>{t.name}</span>
+                                    {isSame && <span className="ml-auto text-[10px] text-neutral-400">Same hours</span>}
+                                    {!isSame && !t.enabled && <span className="ml-auto text-[10px] text-neutral-400">Turns it on</span>}
                                   </label>
                                 </li>
                               );
@@ -353,14 +356,14 @@ export default function AvailabilityPage() {
                           <div className="mt-3 flex justify-end gap-2">
                             <button
                               onClick={() => setCopyFrom(null)}
-                              className="rounded-lg border border-neutral-200 px-3 py-1.5 text-[9px] font-medium hover:bg-neutral-50"
+                              className="rounded-lg border border-neutral-200 px-3 py-1.5 text-[11px] font-medium hover:bg-neutral-50"
                             >
                               Cancel
                             </button>
                             <button
                               onClick={applyCopy}
                               disabled={copyTargets.length === 0}
-                              className="rounded-lg bg-neutral-900 px-3 py-1.5 text-[9px] font-medium text-white disabled:bg-neutral-200 disabled:text-neutral-400"
+                              className="rounded-lg bg-neutral-900 px-3 py-1.5 text-[11px] font-medium text-white disabled:bg-neutral-200 disabled:text-neutral-400"
                             >
                               {copyTargets.length === 1 ? `Copy to ${days[copyTargets[0]].name}` : `Copy to ${copyTargets.length} days`}
                             </button>
@@ -373,7 +376,7 @@ export default function AvailabilityPage() {
               ))}
             </ul>
 
-            <div className="mt-4 flex gap-2.5 rounded-lg bg-neutral-100 p-3 text-[9px] leading-relaxed text-neutral-600">
+            <div className="mt-4 flex gap-2.5 rounded-lg bg-neutral-100 p-3 text-[11px] leading-relaxed text-neutral-600">
               <Icon className="mt-px size-3 shrink-0">{icons.shield}</Icon>
               <p>
                 Changes to your hours only apply to new bookings — calls already booked won&apos;t change. Every request
@@ -384,18 +387,18 @@ export default function AvailabilityPage() {
 
           <div className="space-y-4">
             <Card title="Unavailable days">
-              <p className="mt-1 text-[9px] leading-relaxed text-neutral-500">
+              <p className="mt-1 text-[11px] leading-relaxed text-neutral-500">
                 No one can book you on these days. If your AI agent is on, it still takes brand calls.
               </p>
               {blocked.map((b, i) => (
                 <div key={i} className="mt-3 flex items-center gap-3 rounded-lg bg-neutral-100 p-2.5">
-                  <div className="w-12 text-[8px] leading-tight text-neutral-500">
+                  <div className="w-12 text-[10px] leading-tight text-neutral-500">
                     <span className="block uppercase">{b.range.split(" ")[0]}</span>
-                    <span className="text-[11px] font-semibold text-neutral-900">{b.range.split(" ")[1]}</span>
+                    <span className="text-[13px] font-semibold text-neutral-900">{b.range.split(" ")[1]}</span>
                   </div>
                   <div className="flex-1">
-                    <p className="text-[10px] font-medium">{b.label}</p>
-                    <p className="text-[8px] text-neutral-500">Unavailable all day</p>
+                    <p className="text-[12px] font-medium">{b.label}</p>
+                    <p className="text-[10px] text-neutral-500">Unavailable all day</p>
                   </div>
                   <button
                     aria-label="Remove unavailable days"
@@ -403,7 +406,7 @@ export default function AvailabilityPage() {
                       setBlocked((x) => x.filter((_, idx) => idx !== i));
                       touch();
                     }}
-                    className="text-[12px] text-neutral-400 hover:text-neutral-800"
+                    className="text-[14px] text-neutral-400 hover:text-neutral-800"
                   >
                     ×
                   </button>
@@ -411,14 +414,14 @@ export default function AvailabilityPage() {
               ))}
               <button
                 onClick={() => setShowBlock(true)}
-                className="mt-3 w-full rounded-lg border border-neutral-200 py-2 text-[10px] font-medium text-neutral-900 hover:bg-neutral-50"
+                className="mt-3 w-full rounded-lg border border-neutral-200 py-2 text-[12px] font-medium text-neutral-900 hover:bg-neutral-50"
               >
                 Add unavailable days
               </button>
             </Card>
 
             <Card title="Booking rules">
-              <p className="mt-1 text-[9px] text-neutral-500">Recommended settings — most creators keep these.</p>
+              <p className="mt-1 text-[11px] text-neutral-500">Recommended settings — most creators keep these.</p>
               <div className="mt-3 space-y-2.5">
                 {(
                   [
@@ -428,7 +431,7 @@ export default function AvailabilityPage() {
                   ] as const
                 ).map(([label, key, opts]) => (
                   <div key={key} className="flex items-center justify-between gap-2">
-                    <span className="text-[9px] text-neutral-700">{label}</span>
+                    <span className="text-[11px] text-neutral-700">{label}</span>
                     <Select
                       label={label}
                       value={rules[key]}
@@ -446,18 +449,18 @@ export default function AvailabilityPage() {
                   setRules(defaultRules);
                   touch();
                 }}
-                className="mt-3 text-[9px] font-medium text-neutral-800 hover:underline"
+                className="mt-3 text-[11px] font-medium text-neutral-800 hover:underline"
               >
                 Reset to recommended
               </button>
             </Card>
 
             <Card title="Barter collaborations">
-              <p className="mt-1 text-[9px] leading-relaxed text-neutral-500">
+              <p className="mt-1 text-[11px] leading-relaxed text-neutral-500">
                 Whether brands can offer you a product-exchange deal instead of a paid one — based on your Instagram
                 follower count.
               </p>
-              <p className="mt-3 flex items-start gap-2 text-[9px] font-medium text-neutral-900">
+              <p className="mt-3 flex items-start gap-2 text-[11px] font-medium text-neutral-900">
                 <span className="mt-[3px] size-1.5 shrink-0 rounded-full bg-neutral-900" />
                 Available to you — under 10,000 Instagram followers
               </p>
@@ -482,12 +485,12 @@ export default function AvailabilityPage() {
       <div className="fixed bottom-5 right-5 flex items-center gap-3 rounded-full border border-neutral-200 bg-white py-1.5 pl-4 pr-1.5 shadow-lg">
         <Icon className="size-3 text-neutral-500">{icons.globe}</Icon>
         <span className="leading-tight">
-          <span className="block text-[15px] text-neutral-700">Your booking page</span>
-          <span className="block text-neutral-900 text-[15px] font-semibold">creator.link/aisha</span>
+          <span className="block text-[17px] text-neutral-700">Your booking page</span>
+          <span className="block text-neutral-900 text-[17px] font-semibold">creator.link/aisha</span>
         </span>
         <button
           onClick={() => navigator.clipboard?.writeText("https://creator.link/aisha")}
-          className="rounded-full border border-neutral-600 px-3 py-1.5 text-[9px] font-medium text-gray-700 hover:bg-neutral-50"
+          className="rounded-full border border-neutral-600 px-3 py-1.5 text-[11px] font-medium text-gray-700 hover:bg-neutral-50"
         >
           Copy
         </button>
@@ -495,7 +498,7 @@ export default function AvailabilityPage() {
           href="https://creator.link/aisha"
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1 rounded-full bg-neutral-900 px-3 py-1.5 text-[9px] font-medium text-white"
+          className="inline-flex items-center gap-1 rounded-full bg-neutral-900 px-3 py-1.5 text-[11px] font-medium text-white"
         >
           <Icon className="size-2.5">{icons.arrow}</Icon>
           Open

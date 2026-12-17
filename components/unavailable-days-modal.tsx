@@ -98,14 +98,14 @@ export default function UnavailableDaysModal({
       >
         <div className="flex items-start justify-between">
           <div>
-            <h2 id="unavail-title" className="text-[14px] font-semibold text-neutral-900">
+            <h2 id="unavail-title" className="text-[16px] font-semibold text-neutral-900">
               Add unavailable days
             </h2>
-            <p className="mt-1 text-[10px] text-neutral-500">
+            <p className="mt-1 text-[12px] text-neutral-500">
               Pick the days you&apos;re not available. No one can book you on these days.
             </p>
           </div>
-          <button aria-label="Close" onClick={onClose} className="text-[16px] leading-none text-neutral-400 hover:text-neutral-800">
+          <button aria-label="Close" onClick={onClose} className="text-[18px] leading-none text-neutral-400 hover:text-neutral-800">
             ×
           </button>
         </div>
@@ -116,23 +116,23 @@ export default function UnavailableDaysModal({
               aria-label="Previous month"
               disabled={!canGoPrev}
               onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))}
-              className="px-2 text-[14px] text-neutral-700 disabled:text-neutral-300"
+              className="px-2 text-[16px] text-neutral-700 disabled:text-neutral-300"
             >
               ‹
             </button>
-            <span className="text-[11px] font-semibold text-neutral-900">
+            <span className="text-[13px] font-semibold text-neutral-900">
               {MONTHS_LONG[view.getMonth()]} {view.getFullYear()}
             </span>
             <button
               aria-label="Next month"
               onClick={() => setView(new Date(view.getFullYear(), view.getMonth() + 1, 1))}
-              className="px-2 text-[14px] text-neutral-700"
+              className="px-2 text-[16px] text-neutral-700"
             >
               ›
             </button>
           </div>
 
-          <div className="mt-3 grid grid-cols-7 text-center text-[9px] text-neutral-400">
+          <div className="mt-3 grid grid-cols-7 text-center text-[11px] text-neutral-400">
             {WEEKDAYS.map((w) => (
               <span key={w} className="py-1">{w}</span>
             ))}
@@ -149,7 +149,7 @@ export default function UnavailableDaysModal({
                   key={i}
                   disabled={past}
                   onClick={() => pick(d)}
-                  className={`mx-auto flex h-8 w-full items-center justify-center text-[10px] transition-colors ${
+                  className={`mx-auto flex h-8 w-full items-center justify-center text-[12px] transition-colors ${
                     selected
                       ? "rounded-md bg-neutral-900 font-medium text-white"
                       : middle
@@ -166,7 +166,7 @@ export default function UnavailableDaysModal({
           </div>
         </div>
 
-        <div className="mt-3 flex items-center gap-2 rounded-lg bg-neutral-100 px-3 py-2 text-[10px] text-neutral-700">
+        <div className="mt-3 flex items-center gap-2 rounded-lg bg-neutral-100 px-3 py-2 text-[12px] text-neutral-700">
           <span aria-hidden>▢</span>
           {start && end ? (
             <span>
@@ -178,18 +178,18 @@ export default function UnavailableDaysModal({
           )}
         </div>
 
-        <label className="mt-4 block text-[10px] font-medium text-neutral-700">
+        <label className="mt-4 block text-[12px] font-medium text-neutral-700">
           Note for yourself <span className="font-normal text-neutral-400">(optional)</span>
           <input
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="e.g. Goa shoot"
-            className="mt-1.5 w-full rounded-lg border border-neutral-200 px-3 py-2 text-[10px] font-normal outline-none focus:border-neutral-400"
+            className="mt-1.5 w-full rounded-lg border border-neutral-200 px-3 py-2 text-[12px] font-normal outline-none focus:border-neutral-400"
           />
         </label>
 
         {conflicts.length > 0 && (
-          <div className="mt-3 rounded-lg border border-orange-200 bg-orange-50 p-3 text-[10px]">
+          <div className="mt-3 rounded-lg border border-orange-200 bg-orange-50 p-3 text-[12px]">
             <p className="font-semibold text-orange-700">
               {conflicts.length} booked {conflicts.length === 1 ? "call falls" : "calls fall"} on these days
             </p>
@@ -211,14 +211,14 @@ export default function UnavailableDaysModal({
         <div className="mt-4 flex justify-end gap-2">
           <button
             onClick={onClose}
-            className="rounded-lg border border-neutral-200 px-4 py-2 text-[10px] font-medium text-neutral-900 hover:bg-neutral-50"
+            className="rounded-lg border border-neutral-200 px-4 py-2 text-[12px] font-medium text-neutral-900 hover:bg-neutral-50"
           >
             Cancel
           </button>
           <button
             onClick={submit}
             disabled={!start}
-            className="rounded-lg bg-neutral-900 px-4 py-2 text-[10px] font-medium text-white enabled:hover:bg-neutral-800 disabled:bg-neutral-200 disabled:text-neutral-400"
+            className="rounded-lg bg-neutral-900 px-4 py-2 text-[12px] font-medium text-white enabled:hover:bg-neutral-800 disabled:bg-neutral-200 disabled:text-neutral-400"
           >
             Add unavailable days
           </button>

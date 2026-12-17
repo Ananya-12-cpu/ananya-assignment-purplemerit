@@ -72,10 +72,10 @@ export function ImageCropper({ src, onCancel, onApply }: Props) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
     >
       <div className="w-full max-w-[360px] rounded-2xl bg-white p-6 shadow-xl">
-        <h2 id="crop-title" className="text-center text-sm font-semibold text-neutral-800">
+        <h2 id="crop-title" className="text-center text-base font-semibold text-neutral-800">
           Crop your photo
         </h2>
-        <p className="mt-1 text-center text-[11px] text-neutral-500">
+        <p className="mt-1 text-center text-[13px] text-neutral-500">
           Drag to reposition. Use the slider to zoom.
         </p>
 
@@ -126,7 +126,7 @@ export function ImageCropper({ src, onCancel, onApply }: Props) {
           <button
             type="button"
             onClick={onCancel}
-            className="h-10 rounded-md border border-neutral-200 text-xs font-medium text-neutral-800 hover:bg-neutral-50"
+            className="h-10 rounded-md border border-neutral-200 text-sm font-medium text-neutral-800 hover:bg-neutral-50"
           >
             Cancel
           </button>
@@ -134,7 +134,7 @@ export function ImageCropper({ src, onCancel, onApply }: Props) {
             type="button"
             onClick={apply}
             disabled={!nat}
-            className="h-10 rounded-md bg-[#18181b] text-xs font-medium text-white hover:bg-black disabled:bg-neutral-200 disabled:text-neutral-400"
+            className="h-10 rounded-md bg-[#18181b] text-sm font-medium text-white hover:bg-black disabled:bg-neutral-200 disabled:text-neutral-400"
           >
             Apply
           </button>

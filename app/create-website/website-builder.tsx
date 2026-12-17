@@ -59,10 +59,10 @@ export function WebsiteBuilder() {
   return (
     <main className="min-h-screen bg-white px-6 py-10 text-neutral-800">
       <div className="mx-auto max-w-[1000px]">
-        <h1 className="text-center text-xl font-semibold text-neutral-800">
+        <h1 className="text-center text-2xl font-semibold text-neutral-800">
           Here&apos;s your website
         </h1>
-        <p className="mt-2 text-center text-xs text-neutral-500">
+        <p className="mt-2 text-center text-sm text-neutral-500">
           Preview and customize the look — you can always change this later.
         </p>
 
@@ -75,12 +75,12 @@ export function WebsiteBuilder() {
                 <i className="size-2 rounded-full bg-neutral-300" />
                 <i className="size-2 rounded-full bg-neutral-300" />
               </span>
-              <span className="rounded bg-white px-2 py-0.5 text-[9px] text-neutral-500">
+              <span className="rounded bg-white px-2 py-0.5 text-[11px] text-neutral-500">
                 creators.app/{username}
               </span>
             </div>
 
-            <div style={{ fontFamily: family }} className="p-4 text-[9px]">
+            <div style={{ fontFamily: family }} className="p-4 text-[11px]">
               <div className="flex items-center justify-between border-b border-neutral-100 pb-2 text-neutral-500">
                 <div className="flex gap-4">
                   <span className="font-medium" style={{ color }}>Home</span>
@@ -100,7 +100,7 @@ export function WebsiteBuilder() {
                   <div className="h-40 bg-gradient-to-b from-orange-200 via-orange-300 to-neutral-700" />
                   <div className="-mt-8 px-3 pb-3">
                     <div className="size-10 rounded-full border-2 border-white bg-neutral-300" />
-                    <p className="mt-1 text-[11px] font-semibold text-neutral-900">{name}</p>
+                    <p className="mt-1 text-[13px] font-semibold text-neutral-900">{name}</p>
                     <p className="mt-0.5 leading-snug text-neutral-500">
                       Yoga teacher & wellness coach. Join to unlock exclusive classes.
                     </p>
@@ -136,8 +136,8 @@ export function WebsiteBuilder() {
                 {/* Sidebar */}
                 <div className="space-y-2">
                   <div className="rounded-lg p-3 text-white" style={{ background: color }}>
-                    <span className="rounded bg-white/20 px-1.5 py-0.5 text-[7px]">Live soon</span>
-                    <p className="mt-6 text-[11px] font-semibold leading-tight">
+                    <span className="rounded bg-white/20 px-1.5 py-0.5 text-[9px]">Live soon</span>
+                    <p className="mt-6 text-[13px] font-semibold leading-tight">
                       Live Q&A: Building a Slow Morning Routine
                     </p>
                     <span className="mt-2 inline-block rounded bg-white/25 px-2 py-0.5">Remind me</span>
@@ -163,12 +163,12 @@ export function WebsiteBuilder() {
           {/* Controls */}
           <aside className="space-y-4 self-start">
             <section className="rounded-lg border border-neutral-200 p-4">
-              <h2 className="text-sm font-semibold text-neutral-800">Make it yours</h2>
-              <p className="mt-1.5 text-[11px] text-neutral-500">
+              <h2 className="text-base font-semibold text-neutral-800">Make it yours</h2>
+              <p className="mt-1.5 text-[13px] text-neutral-500">
                 Pick a look for your site. You can change this anytime.
               </p>
 
-              <p className="mt-5 text-[11px] font-medium text-neutral-800">Color</p>
+              <p className="mt-5 text-[13px] font-medium text-neutral-800">Color</p>
               <div role="radiogroup" aria-label="Color" className="mt-2 flex gap-5">
                 {COLORS.map((c) => (
                   <button
@@ -178,7 +178,7 @@ export function WebsiteBuilder() {
                     aria-checked={color === c.value}
                     aria-label={c.name}
                     onClick={() => setColor(c.value)}
-                    className="flex flex-col items-center gap-1 text-[9px] text-neutral-500"
+                    className="flex flex-col items-center gap-1 text-[11px] text-neutral-500"
                   >
                     <span
                       className="size-6 rounded-full ring-offset-2"
@@ -192,7 +192,7 @@ export function WebsiteBuilder() {
                 ))}
               </div>
 
-              <p className="mt-5 text-[11px] font-medium text-neutral-800">Font</p>
+              <p className="mt-5 text-[13px] font-medium text-neutral-800">Font</p>
               <div role="radiogroup" aria-label="Font" className="mt-2 space-y-2">
                 {FONTS.map((f) => (
                   <button
@@ -202,7 +202,7 @@ export function WebsiteBuilder() {
                     aria-checked={font === f.name}
                     onClick={() => setFont(f.name)}
                     style={{ fontFamily: f.family }}
-                    className={`flex h-9 w-full items-center gap-2 rounded-md border px-3 text-xs text-neutral-800 ${
+                    className={`flex h-9 w-full items-center gap-2 rounded-md border px-3 text-sm text-neutral-800 ${
                       font === f.name
                         ? "border-neutral-800 bg-neutral-100"
                         : "border-neutral-100 bg-neutral-50 hover:bg-neutral-100"
@@ -215,7 +215,7 @@ export function WebsiteBuilder() {
               </div>
             </section>
 
-            <ul className="space-y-3 rounded-lg border border-neutral-200 p-4 text-[11px] text-neutral-600">
+            <ul className="space-y-3 rounded-lg border border-neutral-200 p-4 text-[13px] text-neutral-600">
               {FEATURES.map((f) => (
                 <li key={f.text} className="flex items-center gap-2.5">
                   <Icon d={f.icon} className="size-3.5 shrink-0 text-neutral-500" />
@@ -230,14 +230,14 @@ export function WebsiteBuilder() {
           <button
             type="button"
             onClick={() => router.push("/dashboard")}
-            className="h-10 rounded-md px-5 text-xs font-medium text-white"
+            className="h-10 rounded-md px-5 text-sm font-medium text-white"
             style={{ background: color }}
           >
             Complete Building the Website
           </button>
           <Link
             href="/dashboard"
-            className="flex h-10 items-center rounded-md border border-neutral-200 px-5 text-xs font-medium text-neutral-800 hover:bg-neutral-50"
+            className="flex h-10 items-center rounded-md border border-neutral-200 px-5 text-sm font-medium text-neutral-800 hover:bg-neutral-50"
           >
             Skip to Dashboard
           </Link>

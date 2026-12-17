@@ -14,7 +14,7 @@ export default function Home() {
 
           {/* Primary nav */}
           <nav aria-label="Primary">
-            <ul className="flex items-center gap-8 text-xs text-neutral-800">
+            <ul className="flex items-center gap-8 text-sm text-neutral-800">
               {NAV_ITEMS.map((label, i) => (
                 <li key={i}>
                   <Link href="#" className="hover:underline">
@@ -26,7 +26,7 @@ export default function Home() {
           </nav>
 
           {/* Auth actions */}
-          <div className="flex items-center gap-4 justify-self-end text-xs">
+          <div className="flex items-center gap-4 justify-self-end text-sm">
             <Link href="/sign-in?mode=signin" className="hover:underline">
               Sign in
             </Link>
@@ -41,7 +41,7 @@ export default function Home() {
       </header>
 
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col items-center px-5 pt-20 pb-20">
-        <p className="text-[10px] uppercase tracking-wide text-neutral-500">
+        <p className="text-[12px] uppercase tracking-wide text-neutral-500">
           Placeholder eyebrow text
         </p>
 
@@ -49,7 +49,7 @@ export default function Home() {
           Lo-Fi Dummy Headline Goes Here
         </h1>
 
-        <p className="mt-5 max-w-[260px] text-center text-xs leading-[1.4] text-neutral-500">
+        <p className="mt-5 max-w-[260px] text-center text-sm leading-[1.4] text-neutral-500">
           Placeholder supporting copy for the dummy landing page. This text
           stands in for real messaging until content is finalized.
         </p>
@@ -57,13 +57,13 @@ export default function Home() {
         <div className="mt-5 flex items-center gap-1.5">
           <Link
             href="#"
-            className="rounded-[3px] border border-[#4a4a4a] bg-[#4a4a4a] px-4 py-2 text-[10px] text-white transition-colors hover:bg-[#333]"
+            className="rounded-[3px] border border-[#4a4a4a] bg-[#4a4a4a] px-4 py-2 text-[12px] text-white transition-colors hover:bg-[#333]"
           >
             Get Started
           </Link>
           <Link
             href="#"
-            className="rounded-[3px] border border-neutral-300 bg-white px-4 py-2 text-[10px] text-neutral-800 transition-colors hover:bg-neutral-50"
+            className="rounded-[3px] border border-neutral-300 bg-white px-4 py-2 text-[12px] text-neutral-800 transition-colors hover:bg-neutral-50"
           >
             Learn More
           </Link>
@@ -74,7 +74,7 @@ export default function Home() {
           aria-label="Image placeholder"
           className="mt-4 flex aspect-[473/218] w-full max-w-[860px] items-center justify-center bg-[#d9d9d9]"
         >
-          <span className="text-[10px] uppercase tracking-wide text-neutral-500">
+          <span className="text-[12px] uppercase tracking-wide text-neutral-500">
             Image placeholder
           </span>
         </div>

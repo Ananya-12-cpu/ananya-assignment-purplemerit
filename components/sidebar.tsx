@@ -40,16 +40,16 @@ export default function Sidebar() {
     <aside className="sticky top-0 hidden h-screen w-[162px] shrink-0 flex-col border-r border-neutral-200 bg-[#f6f7fb] px-2.5 py-4 md:flex">
       <div className="flex items-center gap-2 px-1.5">
         <div className="size-[18px] rounded-[5px] bg-neutral-900" />
-        <span className="text-[11px] font-semibold text-neutral-900">
+        <span className="text-[13px] font-semibold text-neutral-900">
           Creators.app
         </span>
       </div>
 
-      <p className="mt-5 px-1.5 text-[8px] font-medium uppercase tracking-wider text-neutral-500">
+      <p className="mt-5 px-1.5 text-[10px] font-medium uppercase tracking-wider text-neutral-500">
         Your website
       </p>
       <button className="mt-1.5 flex w-full items-center gap-2 rounded-lg border border-neutral-200 bg-white p-2 text-left">
-        <span className="flex size-[22px] items-center justify-center rounded-full bg-neutral-900 text-[7px] font-medium text-white">
+        <span className="flex size-[22px] items-center justify-center rounded-full bg-neutral-900 text-[9px] font-medium text-white">
           AK
         </span>
         <span className="flex-1 truncate text-[8.5px] text-neutral-800">
@@ -61,7 +61,7 @@ export default function Sidebar() {
       <nav className="mt-3 flex-1 space-y-3 overflow-y-auto">
         {navSections.map((section) => (
           <div key={section.label}>
-            <p className="px-1.5 text-[8px] font-medium uppercase tracking-wider text-neutral-500">
+            <p className="px-1.5 text-[10px] font-medium uppercase tracking-wider text-neutral-500">
               {section.label}
             </p>
             <ul className="mt-1 space-y-0.5">
@@ -78,7 +78,7 @@ export default function Sidebar() {
                     <Icon className="size-3 shrink-0">{item.icon}</Icon>
                     <span className="flex-1 truncate">{item.name}</span>
                     {item.badge ? (
-                      <span className="flex size-3.5 items-center justify-center rounded-full bg-red-500 text-[7px] font-semibold text-white">
+                      <span className="flex size-3.5 items-center justify-center rounded-full bg-red-500 text-[9px] font-semibold text-white">
                         {item.badge}
                       </span>
                     ) : null}
@@ -91,14 +91,14 @@ export default function Sidebar() {
       </nav>
 
       <button className="flex w-full items-center gap-2 rounded-lg border border-neutral-200 bg-white p-2 text-left">
-        <span className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-neutral-200 text-[7px] font-medium text-neutral-700">
+        <span className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-neutral-200 text-[9px] font-medium text-neutral-700">
           KD
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[9px] font-medium text-neutral-900">
+          <span className="block truncate text-[11px] font-medium text-neutral-900">
             Karina Dang
           </span>
-          <span className="block truncate text-[7px] text-neutral-500">
+          <span className="block truncate text-[9px] text-neutral-500">
             karinedang.design@gmail.com
           </span>
         </span>
